@@ -4,13 +4,13 @@ import static org.junit.jupiter.api.Assertions.*;
 class QuantityMeasurementAppTest {
 
     @Test
-    void testEquality_FeetToInch_EquivalentValue() {
+    void testEquality_YardToFeet_EquivalentValue() {
         Quantitymeasurementapp.Quantity q1 =
-                new Quantitymeasurementapp.Quantity(1.0, Quantitymeasurementapp.LengthUnit.FEET);
+                new Quantitymeasurementapp.Quantity(1.0, Quantitymeasurementapp.LengthUnit.YARD);
 
         Quantitymeasurementapp.Quantity q2 =
-                new Quantitymeasurementapp.Quantity(12.0, Quantitymeasurementapp.LengthUnit.INCH);
+                new Quantitymeasurementapp.Quantity(3.0, Quantitymeasurementapp.LengthUnit.FEET);
 
-        assertTrue(q1.equals(q2), "1 foot should equal 12 inches");
+        assertTrue(q1.equals(q2), "1 yard should equal 3 feet");
     }
 }

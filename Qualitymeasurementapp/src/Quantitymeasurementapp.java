@@ -1,9 +1,11 @@
 public class Quantitymeasurementapp {
 
-    // Enum for units (conversion to base unit: feet)
+    // Extended Enum (base unit = FEET)
     enum LengthUnit {
         FEET(1.0),
-        INCH(1.0 / 12.0);
+        INCH(1.0 / 12.0),
+        YARD(3.0),
+        CENTIMETER(0.0328084); // 1 cm = 0.0328084 feet
 
         private final double toFeetFactor;
 
@@ -16,7 +18,7 @@ public class Quantitymeasurementapp {
         }
     }
 
-    // Generic Quantity class
+    // Generic Quantity class (UNCHANGED from UC3)
     static class Quantity {
         private final double value;
         private final LengthUnit unit;
@@ -29,7 +31,6 @@ public class Quantitymeasurementapp {
             this.unit = unit;
         }
 
-        // Convert to base unit (feet)
         private double toFeet() {
             return unit.toFeet(value);
         }
@@ -37,11 +38,9 @@ public class Quantitymeasurementapp {
         @Override
         public boolean equals(Object obj) {
             if (this == obj) return true;
-
             if (obj == null || getClass() != obj.getClass()) return false;
 
             Quantity other = (Quantity) obj;
-
             return Double.compare(this.toFeet(), other.toFeet()) == 0;
         }
 
@@ -54,16 +53,22 @@ public class Quantitymeasurementapp {
     // Main method
     public static void main(String[] args) {
 
-        Quantity q1 = new Quantity(1.0, LengthUnit.FEET);
-        Quantity q2 = new Quantity(12.0, LengthUnit.INCH);
+        Quantity q1 = new Quantity(1.0, LengthUnit.YARD);
+        Quantity q2 = new Quantity(3.0, LengthUnit.FEET);
 
-        System.out.println("Input: Quantity(1.0, FEET) and Quantity(12.0, INCH)");
+        System.out.println("Input: Quantity(1.0, YARD) and Quantity(3.0, FEET)");
         System.out.println("Output: Equal (" + q1.equals(q2) + ")");
 
-        Quantity q3 = new Quantity(1.0, LengthUnit.INCH);
-        Quantity q4 = new Quantity(1.0, LengthUnit.INCH);
+        Quantity q3 = new Quantity(1.0, LengthUnit.YARD);
+        Quantity q4 = new Quantity(36.0, LengthUnit.INCH);
 
-        System.out.println("Input: Quantity(1.0, INCH) and Quantity(1.0, INCH)");
+        System.out.println("Input: Quantity(1.0, YARD) and Quantity(36.0, INCH)");
         System.out.println("Output: Equal (" + q3.equals(q4) + ")");
+
+        Quantity q5 = new Quantity(1.0, LengthUnit.CENTIMETER);
+        Quantity q6 = new Quantity(0.393701, LengthUnit.INCH);
+
+        System.out.println("Input: Quantity(1.0, CENTIMETER) and Quantity(0.393701, INCH)");
+        System.out.println("Output: Equal (" + q5.equals(q6) + ")");
     }
 }
