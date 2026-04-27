@@ -9,6 +9,14 @@ public class TrainConsistManagementApp {
         this.capacity = capacity;
     }
 
+    public static boolean isValidTrainID(String train12) {
+        return false;
+    }
+
+    public static void isValidCargoCode(String s) {
+        return ;
+    }
+
     public int getCapacity() {
         return capacity;
     }

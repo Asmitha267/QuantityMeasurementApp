@@ -1,29 +1,32 @@
+package app;
+
+import java.util.regex.*;
+
 public class Bogie {
-}package app;
 
-import java.util.*;
-
-public class TrainConsistManagementApp {
-
-    // UC10 Method (important for testing)
-    public static int calculateTotalSeats(List<Bogie> bogies) {
-        return bogies.stream()
-                .map(Bogie::getCapacity)     // extract capacity
-                .reduce(0, Integer::sum);   // sum
+    // ✅ Method inside class
+    public static boolean isValidTrainID(String trainId) {
+        String regex = "TRN-\\d{4}";
+        Pattern pattern = Pattern.compile(regex);
+        Matcher matcher = pattern.matcher(trainId);
+        return matcher.matches();
     }
 
+    // ✅ Method inside class
+    public static boolean isValidCargoCode(String cargoCode) {
+        String regex = "PET-[A-Z]{2}";
+        Pattern pattern = Pattern.compile(regex);
+        Matcher matcher = pattern.matcher(cargoCode);
+        return matcher.matches();
+    }
+
+    // ✅ Main method inside class
     public static void main(String[] args) {
 
-        List<Bogie> bogies = Arrays.asList(
-                new Bogie("B1", "Sleeper", 72),
-                new Bogie("B2", "AC Chair", 60),
-                new Bogie("B3", "Sleeper", 72),
-                new Bogie("B4", "First Class", 40),
-                new Bogie("B5", "AC Chair", 60)
-        );
+        String trainId = "TRN-1234";
+        String cargoCode = "PET-AB";
 
-        int totalSeats = calculateTotalSeats(bogies);
-
-        System.out.println("Total Seating Capacity: " + totalSeats);
+        System.out.println("Train ID Valid: " + isValidTrainID(trainId));
+        System.out.println("Cargo Code Valid: " + isValidCargoCode(cargoCode));
     }
 }
