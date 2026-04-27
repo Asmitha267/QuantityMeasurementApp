@@ -1,102 +1,87 @@
 public class Quantitymeasurementapp {
 
-    enum LengthUnit {
+    public enum LengthUnit {
         FEET(1.0),
-        INCH(1.0 / 12.0),
+        INCH(1.0 / 12),
         YARD(3.0),
-        CENTIMETER(0.0328084);
+        CENTIMETER(1.0 / 30.48); // 1 cm in feet
 
-        private final double toFeetFactor;
+        private final double factorToFeet;
 
-        LengthUnit(double toFeetFactor) {
-            this.toFeetFactor = toFeetFactor;
+        LengthUnit(double factorToFeet) {
+            this.factorToFeet = factorToFeet;
         }
 
         public double toFeet(double value) {
-            return value * toFeetFactor;
+            return value * factorToFeet;
         }
 
-        public double fromFeet(double feetValue) {
-            return feetValue / toFeetFactor;
+        public double fromFeet(double value) {
+            return value / factorToFeet;
         }
     }
 
-    static class Quantity {
+    public static class QuantityLength {
         private final double value;
         private final LengthUnit unit;
 
-        public Quantity(double value, LengthUnit unit) {
-            if (unit == null)
-                throw new IllegalArgumentException("Unit cannot be null");
-            if (!Double.isFinite(value))
+        public QuantityLength(double value, LengthUnit unit) {
+            if (!Double.isFinite(value)) {
                 throw new IllegalArgumentException("Invalid value");
-
+            }
             this.value = value;
             this.unit = unit;
         }
 
+        // Convert to base unit (FEET)
         private double toFeet() {
             return unit.toFeet(value);
         }
 
-        // ✅ UC6: Add method (instance)
-        public Quantity add(Quantity other) {
-            if (other == null)
-                throw new IllegalArgumentException("Other quantity cannot be null");
-
-            double sumInFeet = this.toFeet() + other.toFeet();
-
-            double resultValue = unit.fromFeet(sumInFeet);
-            return new Quantity(resultValue, this.unit); // result in first operand unit
+        // UC6 + UC7 base method
+        private static double convert(QuantityLength q) {
+            return q.toFeet();
         }
 
-        // Optional static version
-        public static Quantity add(Quantity q1, Quantity q2, LengthUnit targetUnit) {
-            if (q1 == null || q2 == null || targetUnit == null)
-                throw new IllegalArgumentException("Invalid input");
+        // UC7: Explicit target unit addition
+        public static QuantityLength add(QuantityLength q1, QuantityLength q2, LengthUnit targetUnit) {
 
-            double sumInFeet = q1.toFeet() + q2.toFeet();
+            if (q1 == null || q2 == null || targetUnit == null) {
+                throw new IllegalArgumentException("Null not allowed");
+            }
+
+            double sumInFeet = convert(q1) + convert(q2);
             double result = targetUnit.fromFeet(sumInFeet);
 
-            return new Quantity(result, targetUnit);
+            return new QuantityLength(result, targetUnit);
+        }
+
+        @Override
+        public boolean equals(Object obj) {
+            if (this == obj) return true;
+            if (!(obj instanceof QuantityLength)) return false;
+
+            QuantityLength other = (QuantityLength) obj;
+
+            return Math.abs(this.toFeet() - other.toFeet()) < 0.000001;
         }
 
         @Override
         public String toString() {
             return value + " " + unit;
         }
-
-        @Override
-        public boolean equals(Object obj) {
-            if (this == obj) return true;
-            if (obj == null || getClass() != obj.getClass()) return false;
-
-            Quantity other = (Quantity) obj;
-            return Double.compare(this.toFeet(), other.toFeet()) == 0;
-        }
     }
 
-    // Main method
+    // Optional API wrapper
+    public static QuantityLength add(QuantityLength q1, QuantityLength q2, LengthUnit unit) {
+        return QuantityLength.add(q1, q2, unit);
+    }
+
+    // Demo
     public static void main(String[] args) {
+        QuantityLength q1 = new QuantityLength(1.0, LengthUnit.FEET);
+        QuantityLength q2 = new QuantityLength(12.0, LengthUnit.INCH);
 
-        Quantity q1 = new Quantity(1.0, LengthUnit.FEET);
-        Quantity q2 = new Quantity(12.0, LengthUnit.INCH);
-
-        System.out.println("1 ft + 12 inch = " + q1.add(q2));
-
-        Quantity q3 = new Quantity(12.0, LengthUnit.INCH);
-        Quantity q4 = new Quantity(1.0, LengthUnit.FEET);
-
-        System.out.println("12 inch + 1 ft = " + q3.add(q4));
-
-        Quantity q5 = new Quantity(1.0, LengthUnit.YARD);
-        Quantity q6 = new Quantity(3.0, LengthUnit.FEET);
-
-        System.out.println("1 yard + 3 feet = " + q5.add(q6));
-
-        Quantity q7 = new Quantity(2.54, LengthUnit.CENTIMETER);
-        Quantity q8 = new Quantity(1.0, LengthUnit.INCH);
-
-        System.out.println("2.54 cm + 1 inch = " + q7.add(q8));
+        System.out.println(add(q1, q2, LengthUnit.YARD));
     }
 }
