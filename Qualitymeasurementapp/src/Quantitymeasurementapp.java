@@ -1,69 +1,94 @@
 public class Quantitymeasurementapp {
 
-    public enum LengthUnit {
-        FEET(1.0),
-        INCH(1.0 / 12),
-        YARD(3.0),
-        CENTIMETER(1.0 / 30.48); // 1 cm in feet
+    // =========================
+    // MAIN METHOD
+    // =========================
+    public static void main(String[] args) {
 
-        private final double factorToFeet;
+        QuantityLength l1 = new QuantityLength(1.0, LengthUnit.FEET);
+        QuantityLength l2 = new QuantityLength(12.0, LengthUnit.INCHES);
 
-        LengthUnit(double factorToFeet) {
-            this.factorToFeet = factorToFeet;
-        }
+        System.out.println("FEET result: " + l1.add(l2, LengthUnit.FEET));
+        System.out.println("INCHES result: " + l1.add(l2, LengthUnit.INCHES));
+        System.out.println("YARDS result: " + l1.add(l2, LengthUnit.YARDS));
 
-        public double toFeet(double value) {
-            return value * factorToFeet;
-        }
+        System.out.println("Convert FEET → INCHES: " +
+                l1.convertTo(LengthUnit.INCHES));
 
-        public double fromFeet(double value) {
-            return value / factorToFeet;
-        }
+        System.out.println("Equality FEET vs INCHES: " +
+                l1.equals(l2));
     }
 
-    public static class QuantityLength {
+    // =========================
+    // QUANTITY LENGTH CLASS
+    // =========================
+    static class QuantityLength {
+
         private final double value;
         private final LengthUnit unit;
 
         public QuantityLength(double value, LengthUnit unit) {
-            if (!Double.isFinite(value)) {
-                throw new IllegalArgumentException("Invalid value");
+            if (unit == null || Double.isNaN(value) || Double.isInfinite(value)) {
+                throw new IllegalArgumentException("Invalid value or unit");
             }
             this.value = value;
             this.unit = unit;
         }
 
-        // Convert to base unit (FEET)
-        private double toFeet() {
-            return unit.toFeet(value);
+        public double getValue() {
+            return value;
         }
 
-        // UC6 + UC7 base method
-        private static double convert(QuantityLength q) {
-            return q.toFeet();
+        public LengthUnit getUnit() {
+            return unit;
         }
 
-        // UC7: Explicit target unit addition
-        public static QuantityLength add(QuantityLength q1, QuantityLength q2, LengthUnit targetUnit) {
+        // -------------------------
+        // UC5: Convert
+        // -------------------------
+        public QuantityLength convertTo(LengthUnit targetUnit) {
+            double base = unit.convertToBaseUnit(value);
+            double converted = targetUnit.convertFromBaseUnit(base);
+            return new QuantityLength(converted, targetUnit);
+        }
 
-            if (q1 == null || q2 == null || targetUnit == null) {
+        // -------------------------
+        // UC6: Add (default = first operand unit)
+        // -------------------------
+        public QuantityLength add(QuantityLength other) {
+            return add(other, this.unit);
+        }
+
+        // -------------------------
+        // UC7: Add with target unit
+        // -------------------------
+        public QuantityLength add(QuantityLength other, LengthUnit targetUnit) {
+
+            if (other == null || targetUnit == null) {
                 throw new IllegalArgumentException("Null not allowed");
             }
 
-            double sumInFeet = convert(q1) + convert(q2);
-            double result = targetUnit.fromFeet(sumInFeet);
+            double base1 = this.unit.convertToBaseUnit(this.value);
+            double base2 = other.unit.convertToBaseUnit(other.value);
+
+            double sumBase = base1 + base2;
+            double result = targetUnit.convertFromBaseUnit(sumBase);
 
             return new QuantityLength(result, targetUnit);
         }
 
+        // -------------------------
+        // Equality (UC4–UC8)
+        // -------------------------
         @Override
         public boolean equals(Object obj) {
             if (this == obj) return true;
-            if (!(obj instanceof QuantityLength)) return false;
+            if (!(obj instanceof QuantityLength other)) return false;
 
-            QuantityLength other = (QuantityLength) obj;
+            double thisBase = this.unit.convertToBaseUnit(this.value);
+            double otherBase = other.unit.convertToBaseUnit(other.value);
 
-            return Math.abs(this.toFeet() - other.toFeet()) < 0.000001;
+            return Math.abs(thisBase - otherBase) < 0.0001;
         }
 
         @Override
@@ -72,16 +97,30 @@ public class Quantitymeasurementapp {
         }
     }
 
-    // Optional API wrapper
-    public static QuantityLength add(QuantityLength q1, QuantityLength q2, LengthUnit unit) {
-        return QuantityLength.add(q1, q2, unit);
-    }
+    // =========================
+    // LENGTH UNIT ENUM (UC8 REFRACTORED)
+    // =========================
+    enum LengthUnit {
 
-    // Demo
-    public static void main(String[] args) {
-        QuantityLength q1 = new QuantityLength(1.0, LengthUnit.FEET);
-        QuantityLength q2 = new QuantityLength(12.0, LengthUnit.INCH);
+        FEET(1.0),
+        INCHES(1.0 / 12.0),
+        YARDS(3.0),
+        CENTIMETERS(1.0 / 30.48);
 
-        System.out.println(add(q1, q2, LengthUnit.YARD));
+        private final double toFeetFactor;
+
+        LengthUnit(double toFeetFactor) {
+            this.toFeetFactor = toFeetFactor;
+        }
+
+        // Convert current unit → FEET
+        public double convertToBaseUnit(double value) {
+            return value * toFeetFactor;
+        }
+
+        // Convert FEET → current unit
+        public double convertFromBaseUnit(double baseValue) {
+            return baseValue / toFeetFactor;
+        }
     }
 }
