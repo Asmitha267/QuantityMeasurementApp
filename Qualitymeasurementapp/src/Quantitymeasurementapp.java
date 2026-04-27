@@ -1,35 +1,44 @@
+package Quantitymeasurementapp;
+
+import java.util.Objects;
+
 public class Quantitymeasurementapp {
 
     // =========================
-    // MAIN METHOD
+    // WEIGHT UNIT (UC9)
     // =========================
-    public static void main(String[] args) {
+    public enum WeightUnit {
 
-        QuantityLength l1 = new QuantityLength(1.0, LengthUnit.FEET);
-        QuantityLength l2 = new QuantityLength(12.0, LengthUnit.INCHES);
+        KILOGRAM(1.0),
+        GRAM(0.001),
+        POUND(0.453592);
 
-        System.out.println("FEET result: " + l1.add(l2, LengthUnit.FEET));
-        System.out.println("INCHES result: " + l1.add(l2, LengthUnit.INCHES));
-        System.out.println("YARDS result: " + l1.add(l2, LengthUnit.YARDS));
+        private final double toKgFactor;
 
-        System.out.println("Convert FEET → INCHES: " +
-                l1.convertTo(LengthUnit.INCHES));
+        WeightUnit(double toKgFactor) {
+            this.toKgFactor = toKgFactor;
+        }
 
-        System.out.println("Equality FEET vs INCHES: " +
-                l1.equals(l2));
+        public double convertToBaseUnit(double value) {
+            return value * toKgFactor;
+        }
+
+        public double convertFromBaseUnit(double baseValue) {
+            return baseValue / toKgFactor;
+        }
     }
 
     // =========================
-    // QUANTITY LENGTH CLASS
+    // QUANTITY WEIGHT CLASS
     // =========================
-    static class QuantityLength {
+    public static class QuantityWeight {
 
         private final double value;
-        private final LengthUnit unit;
+        private final WeightUnit unit;
 
-        public QuantityLength(double value, LengthUnit unit) {
+        public QuantityWeight(double value, WeightUnit unit) {
             if (unit == null || Double.isNaN(value) || Double.isInfinite(value)) {
-                throw new IllegalArgumentException("Invalid value or unit");
+                throw new IllegalArgumentException("Invalid input");
             }
             this.value = value;
             this.unit = unit;
@@ -39,88 +48,66 @@ public class Quantitymeasurementapp {
             return value;
         }
 
-        public LengthUnit getUnit() {
+        public WeightUnit getUnit() {
             return unit;
         }
 
-        // -------------------------
-        // UC5: Convert
-        // -------------------------
-        public QuantityLength convertTo(LengthUnit targetUnit) {
+        // =========================
+        // CONVERT
+        // =========================
+        public QuantityWeight convertTo(WeightUnit targetUnit) {
             double base = unit.convertToBaseUnit(value);
             double converted = targetUnit.convertFromBaseUnit(base);
-            return new QuantityLength(converted, targetUnit);
+            return new QuantityWeight(converted, targetUnit);
         }
 
-        // -------------------------
-        // UC6: Add (default = first operand unit)
-        // -------------------------
-        public QuantityLength add(QuantityLength other) {
-            return add(other, this.unit);
+        // =========================
+        // ADD (DEFAULT UNIT = FIRST OPERAND UNIT)
+        // =========================
+        public static QuantityWeight add(QuantityWeight w1, QuantityWeight w2) {
+            return add(w1, w2, w1.unit);
         }
 
-        // -------------------------
-        // UC7: Add with target unit
-        // -------------------------
-        public QuantityLength add(QuantityLength other, LengthUnit targetUnit) {
+        // =========================
+        // ADD (EXPLICIT TARGET UNIT)
+        // =========================
+        public static QuantityWeight add(QuantityWeight w1, QuantityWeight w2, WeightUnit targetUnit) {
 
-            if (other == null || targetUnit == null) {
+            if (w1 == null || w2 == null || targetUnit == null) {
                 throw new IllegalArgumentException("Null not allowed");
             }
 
-            double base1 = this.unit.convertToBaseUnit(this.value);
-            double base2 = other.unit.convertToBaseUnit(other.value);
+            double base1 = w1.unit.convertToBaseUnit(w1.value);
+            double base2 = w2.unit.convertToBaseUnit(w2.value);
 
             double sumBase = base1 + base2;
             double result = targetUnit.convertFromBaseUnit(sumBase);
 
-            return new QuantityLength(result, targetUnit);
+            return new QuantityWeight(result, targetUnit);
         }
 
-        // -------------------------
-        // Equality (UC4–UC8)
-        // -------------------------
+        // =========================
+        // EQUALS (BASE UNIT COMPARISON)
+        // =========================
         @Override
         public boolean equals(Object obj) {
             if (this == obj) return true;
-            if (!(obj instanceof QuantityLength other)) return false;
+            if (!(obj instanceof QuantityWeight other)) return false;
 
             double thisBase = this.unit.convertToBaseUnit(this.value);
             double otherBase = other.unit.convertToBaseUnit(other.value);
 
-            return Math.abs(thisBase - otherBase) < 0.0001;
+            return Double.compare(thisBase, otherBase) == 0;
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(unit.convertToBaseUnit(value));
         }
 
         @Override
         public String toString() {
             return value + " " + unit;
-        }
-    }
-
-    // =========================
-    // LENGTH UNIT ENUM (UC8 REFRACTORED)
-    // =========================
-    enum LengthUnit {
-
-        FEET(1.0),
-        INCHES(1.0 / 12.0),
-        YARDS(3.0),
-        CENTIMETERS(1.0 / 30.48);
-
-        private final double toFeetFactor;
-
-        LengthUnit(double toFeetFactor) {
-            this.toFeetFactor = toFeetFactor;
-        }
-
-        // Convert current unit → FEET
-        public double convertToBaseUnit(double value) {
-            return value * toFeetFactor;
-        }
-
-        // Convert FEET → current unit
-        public double convertFromBaseUnit(double baseValue) {
-            return baseValue / toFeetFactor;
         }
     }
 }

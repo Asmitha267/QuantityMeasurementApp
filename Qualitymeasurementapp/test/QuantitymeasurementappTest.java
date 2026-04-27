@@ -1,67 +1,159 @@
+package Quantitymeasurementapp;
+
 import org.junit.jupiter.api.Test;
+
 import static org.junit.jupiter.api.Assertions.*;
 
-public class QuantitymeasurementappTest {
+class QuantityMeasurementAppTestUC9 {
+
+    private static final double EPSILON = 0.0001;
+
+    // =========================
+    // EQUALITY TESTS
+    // =========================
 
     @Test
-    void testAddition_ExplicitTargetUnit_Feet() {
-        Quantitymeasurementapp.QuantityLength l1 =
-                new Quantitymeasurementapp.QuantityLength(1.0, Quantitymeasurementapp.LengthUnit.FEET);
-
-        Quantitymeasurementapp.QuantityLength l2 =
-                new Quantitymeasurementapp.QuantityLength(12.0, Quantitymeasurementapp.LengthUnit.INCHES);
-
-        Quantitymeasurementapp.QuantityLength result = l1.add(l2, Quantitymeasurementapp.LengthUnit.FEET);
-
-        assertEquals(2.0, result.getValue(), 0.0001);
+    void testKgToKgEquality() {
+        assertEquals(
+                new QuantityWeight(1.0, WeightUnit.KILOGRAM),
+                new QuantityWeight(1.0, WeightUnit.KILOGRAM)
+        );
     }
 
     @Test
-    void testAddition_ExplicitTargetUnit_Inches() {
-        Quantitymeasurementapp.QuantityLength l1 =
-                new Quantitymeasurementapp.QuantityLength(1.0, Quantitymeasurementapp.LengthUnit.FEET);
-
-        Quantitymeasurementapp.QuantityLength l2 =
-                new Quantitymeasurementapp.QuantityLength(12.0, Quantitymeasurementapp.LengthUnit.INCHES);
-
-        Quantitymeasurementapp.QuantityLength result = l1.add(l2, Quantitymeasurementapp.LengthUnit.INCHES);
-
-        assertEquals(24.0, result.getValue(), 0.0001);
+    void testKgToGramEquality() {
+        assertEquals(
+                new QuantityWeight(1.0, WeightUnit.KILOGRAM),
+                new QuantityWeight(1000.0, WeightUnit.GRAM)
+        );
     }
 
     @Test
-    void testAddition_ExplicitTargetUnit_Yards() {
-        Quantitymeasurementapp.QuantityLength l1 =
-                new Quantitymeasurementapp.QuantityLength(1.0, Quantitymeasurementapp.LengthUnit.FEET);
-
-        Quantitymeasurementapp.QuantityLength l2 =
-                new Quantitymeasurementapp.QuantityLength(12.0, Quantitymeasurementapp.LengthUnit.INCHES);
-
-        Quantitymeasurementapp.QuantityLength result = l1.add(l2, Quantitymeasurementapp.LengthUnit.YARDS);
-
-        // 2 feet = 0.666666 yards
-        assertEquals(0.666666, result.getValue(), 0.0001);
+    void testGramToKgEquality() {
+        assertEquals(
+                new QuantityWeight(1000.0, WeightUnit.GRAM),
+                new QuantityWeight(1.0, WeightUnit.KILOGRAM)
+        );
     }
 
     @Test
-    void testConversion_FeetToInches() {
-        Quantitymeasurementapp.QuantityLength l =
-                new Quantitymeasurementapp.QuantityLength(1.0, Quantitymeasurementapp.LengthUnit.FEET);
+    void testPoundToKgEquality() {
+        assertEquals(
+                new QuantityWeight(2.20462, WeightUnit.POUND),
+                new QuantityWeight(1.0, WeightUnit.KILOGRAM)
+        );
+    }
 
-        Quantitymeasurementapp.QuantityLength result =
-                l.convertTo(Quantitymeasurementapp.LengthUnit.INCHES);
+    // =========================
+    // CONVERSION TESTS
+    // =========================
 
-        assertEquals(12.0, result.getValue(), 0.0001);
+    @Test
+    void testConvertKgToGram() {
+        QuantityWeight result = new QuantityWeight(1.0, WeightUnit.KILOGRAM)
+                .convertTo(WeightUnit.GRAM);
+
+        assertEquals(1000.0, result.getValue(), EPSILON);
     }
 
     @Test
-    void testEquality_FeetAndInches() {
-        Quantitymeasurementapp.QuantityLength l1 =
-                new Quantitymeasurementapp.QuantityLength(1.0, Quantitymeasurementapp.LengthUnit.FEET);
+    void testConvertKgToPound() {
+        QuantityWeight result = new QuantityWeight(1.0, WeightUnit.KILOGRAM)
+                .convertTo(WeightUnit.POUND);
 
-        Quantitymeasurementapp.QuantityLength l2 =
-                new Quantitymeasurementapp.QuantityLength(12.0, Quantitymeasurementapp.LengthUnit.INCHES);
+        assertEquals(2.20462, result.getValue(), 0.0001);
+    }
 
-        assertTrue(l1.equals(l2));
+    // =========================
+    // ADDITION (DEFAULT)
+    // =========================
+
+    @Test
+    void testAddKgKg() {
+        QuantityWeight result = QuantityWeight.add(
+                new QuantityWeight(1.0, WeightUnit.KILOGRAM),
+                new QuantityWeight(2.0, WeightUnit.KILOGRAM)
+        );
+
+        assertEquals(3.0, result.getValue(), EPSILON);
+    }
+
+    @Test
+    void testAddKgGram() {
+        QuantityWeight result = QuantityWeight.add(
+                new QuantityWeight(1.0, WeightUnit.KILOGRAM),
+                new QuantityWeight(1000.0, WeightUnit.GRAM)
+        );
+
+        assertEquals(2.0, result.getValue(), EPSILON);
+    }
+
+    // =========================
+    // ADDITION (TARGET UNIT)
+    // =========================
+
+    @Test
+    void testAddTargetGram() {
+        QuantityWeight result = QuantityWeight.add(
+                new QuantityWeight(1.0, WeightUnit.KILOGRAM),
+                new QuantityWeight(1000.0, WeightUnit.GRAM),
+                WeightUnit.GRAM
+        );
+
+        assertEquals(2000.0, result.getValue(), EPSILON);
+    }
+
+    @Test
+    void testAddTargetPound() {
+        QuantityWeight result = QuantityWeight.add(
+                new QuantityWeight(1.0, WeightUnit.KILOGRAM),
+                new QuantityWeight(1.0, WeightUnit.KILOGRAM),
+                WeightUnit.POUND
+        );
+
+        assertEquals(4.40924, result.getValue(), 0.0001);
+    }
+
+    // =========================
+    // EDGE CASES
+    // =========================
+
+    @Test
+    void testNegativeAddition() {
+        QuantityWeight result = QuantityWeight.add(
+                new QuantityWeight(5.0, WeightUnit.KILOGRAM),
+                new QuantityWeight(-2.0, WeightUnit.KILOGRAM)
+        );
+
+        assertEquals(3.0, result.getValue(), EPSILON);
+    }
+
+    @Test
+    void testZeroAddition() {
+        QuantityWeight result = QuantityWeight.add(
+                new QuantityWeight(5.0, WeightUnit.KILOGRAM),
+                new QuantityWeight(0.0, WeightUnit.GRAM)
+        );
+
+        assertEquals(5.0, result.getValue(), EPSILON);
+    }
+
+    // =========================
+    // INVALID CASES
+    // =========================
+
+    @Test
+    void testNullUnit() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new QuantityWeight(1.0, null));
+    }
+
+    @Test
+    void testNullAddition() {
+        assertThrows(IllegalArgumentException.class,
+                () -> QuantityWeight.add(
+                        new QuantityWeight(1.0, WeightUnit.KILOGRAM),
+                        null
+                ));
     }
 }
