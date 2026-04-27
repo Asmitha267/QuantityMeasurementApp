@@ -29,20 +29,41 @@ public class Quantitymeasurementapp {
             if (unit == null)
                 throw new IllegalArgumentException("Unit cannot be null");
             if (!Double.isFinite(value))
-                throw new IllegalArgumentException("Invalid numeric value");
+                throw new IllegalArgumentException("Invalid value");
 
             this.value = value;
             this.unit = unit;
         }
 
-        public Quantity convertTo(LengthUnit targetUnit) {
-            double baseFeet = unit.toFeet(value);
-            double converted = targetUnit.fromFeet(baseFeet);
-            return new Quantity(converted, targetUnit);
-        }
-
         private double toFeet() {
             return unit.toFeet(value);
+        }
+
+        // ✅ UC6: Add method (instance)
+        public Quantity add(Quantity other) {
+            if (other == null)
+                throw new IllegalArgumentException("Other quantity cannot be null");
+
+            double sumInFeet = this.toFeet() + other.toFeet();
+
+            double resultValue = unit.fromFeet(sumInFeet);
+            return new Quantity(resultValue, this.unit); // result in first operand unit
+        }
+
+        // Optional static version
+        public static Quantity add(Quantity q1, Quantity q2, LengthUnit targetUnit) {
+            if (q1 == null || q2 == null || targetUnit == null)
+                throw new IllegalArgumentException("Invalid input");
+
+            double sumInFeet = q1.toFeet() + q2.toFeet();
+            double result = targetUnit.fromFeet(sumInFeet);
+
+            return new Quantity(result, targetUnit);
+        }
+
+        @Override
+        public String toString() {
+            return value + " " + unit;
         }
 
         @Override
@@ -53,36 +74,29 @@ public class Quantitymeasurementapp {
             Quantity other = (Quantity) obj;
             return Double.compare(this.toFeet(), other.toFeet()) == 0;
         }
-
-        @Override
-        public String toString() {
-            return value + " " + unit;
-        }
     }
 
-    public static double convert(double value, LengthUnit source, LengthUnit target) {
-        if (source == null || target == null)
-            throw new IllegalArgumentException("Units cannot be null");
-
-        if (!Double.isFinite(value))
-            throw new IllegalArgumentException("Invalid numeric value");
-
-        double baseFeet = source.toFeet(value);
-        return target.fromFeet(baseFeet);
-    }
-
+    // Main method
     public static void main(String[] args) {
 
-        System.out.println("convert(1.0, FEET, INCH) = " +
-                convert(1.0, LengthUnit.FEET, LengthUnit.INCH));
+        Quantity q1 = new Quantity(1.0, LengthUnit.FEET);
+        Quantity q2 = new Quantity(12.0, LengthUnit.INCH);
 
-        System.out.println("convert(3.0, YARD, FEET) = " +
-                convert(3.0, LengthUnit.YARD, LengthUnit.FEET));
+        System.out.println("1 ft + 12 inch = " + q1.add(q2));
 
-        System.out.println("convert(36.0, INCH, YARD) = " +
-                convert(36.0, LengthUnit.INCH, LengthUnit.YARD));
+        Quantity q3 = new Quantity(12.0, LengthUnit.INCH);
+        Quantity q4 = new Quantity(1.0, LengthUnit.FEET);
 
-        System.out.println("convert(1.0, CENTIMETER, INCH) = " +
-                convert(1.0, LengthUnit.CENTIMETER, LengthUnit.INCH));
+        System.out.println("12 inch + 1 ft = " + q3.add(q4));
+
+        Quantity q5 = new Quantity(1.0, LengthUnit.YARD);
+        Quantity q6 = new Quantity(3.0, LengthUnit.FEET);
+
+        System.out.println("1 yard + 3 feet = " + q5.add(q6));
+
+        Quantity q7 = new Quantity(2.54, LengthUnit.CENTIMETER);
+        Quantity q8 = new Quantity(1.0, LengthUnit.INCH);
+
+        System.out.println("2.54 cm + 1 inch = " + q7.add(q8));
     }
 }
